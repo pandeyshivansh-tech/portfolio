@@ -1,7 +1,7 @@
 export const learningItems = [
   {
     topic: "Analysis and Design of Algorithms",
-    code: "CSA401",
+    code: "CSA311",
     status: "Active Focus",
     description: "Deep dive into dynamic programming, greedy strategies, graph algorithms, asymptotic complexity, and problem solving.",
     progress: 85,
@@ -9,7 +9,7 @@ export const learningItems = [
   },
   {
     topic: "Data Engineering",
-    code: "CSA302",
+    code: "CSA214",
     status: "Active Focus",
     description: "Data pipelines, ETL workflows, relational schema design, query optimization, and structured storage architecture.",
     progress: 75,
@@ -17,7 +17,7 @@ export const learningItems = [
   },
   {
     topic: "Advanced Programming",
-    code: "CSA301",
+    code: "CSA213",
     status: "Active Focus",
     description: "Object-oriented design patterns, concurrency models, modern web runtimes, and application architecture.",
     progress: 90,
