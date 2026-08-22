@@ -43,8 +43,8 @@ export default function TelemetrySection() {
     loadTelemetry();
   }, []);
 
-  const lc = data.leetcode || { solvedCount: 39, easySolved: 32, mediumSolved: 7, hardSolved: 0, streak: 11 };
-  const gh = data.github || { user: { public_repos: 5, followers: 2 }, repos: [], streak: 11 };
+  const lc = data.leetcode || { solvedCount: 0, easySolved: 0, mediumSolved: 0, hardSolved: 0, streak: 0 };
+  const gh = data.github || { user: { public_repos: 0, followers: 0 }, repos: [], streak: 0 };
 
   return (
     <section id="telemetry" className="min-h-screen w-full flex flex-col justify-center px-6 md:px-16 py-20 relative z-10 font-mono">
