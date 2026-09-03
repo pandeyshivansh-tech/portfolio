@@ -42,8 +42,57 @@ export async function fetchGitHubUserData(username: string = 'pandeyshivansh-tec
 }
 
 async function calculateGitHubStreak(username: string): Promise<number> {
-  const formatDate = (d: Date) => d.toISOString().split('T')[0];
+  const toUtcDateStr = (d: Date) => {
+    const year = d.getUTCFullYear();
+    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const toLocalDateStr = (d: Date) => {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const now = new Date();
+  const todayUtc = toUtcDateStr(now);
+  const todayLocal = toLocalDateStr(now);
+
+  const yesterdayUtcObj = new Date(now);
+  yesterdayUtcObj.setUTCDate(yesterdayUtcObj.getUTCDate() - 1);
+  const yesterdayUtc = toUtcDateStr(yesterdayUtcObj);
+
+  const yesterdayLocalObj = new Date(now);
+  yesterdayLocalObj.setDate(yesterdayLocalObj.getDate() - 1);
+  const yesterdayLocal = toLocalDateStr(yesterdayLocalObj);
+
+  const computeStreakFromDates = (activeDates: Set<string>): number => {
+    let startDate: Date | null = null;
+    if (activeDates.has(todayUtc) || activeDates.has(todayLocal)) {
+      startDate = new Date(now);
+    } else if (activeDates.has(yesterdayUtc) || activeDates.has(yesterdayLocal)) {
+      startDate = new Date(now);
+      startDate.setUTCDate(startDate.getUTCDate() - 1);
+    } else {
+      return 0;
+    }
+
+    let streak = 0;
+    const checkDate = new Date(startDate);
+    while (true) {
+      const checkUtcStr = toUtcDateStr(checkDate);
+      const checkLocalStr = toLocalDateStr(checkDate);
+      if (activeDates.has(checkUtcStr) || activeDates.has(checkLocalStr)) {
+        streak++;
+        checkDate.setUTCDate(checkDate.getUTCDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  };
 
   // Primary: jogruber GitHub contributions API
   try {
@@ -53,35 +102,12 @@ async function calculateGitHubStreak(username: string): Promise<number> {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.contributions) && data.contributions.length > 0) {
-        const activeDates = new Set(
+        const activeDates = new Set<string>(
           data.contributions
             .filter((c: any) => (c.count && c.count > 0) || (c.level && c.level > 0))
             .map((c: any) => c.date)
         );
-
-        let currentDate = new Date(now);
-        let todayStr = formatDate(currentDate);
-
-        if (!activeDates.has(todayStr)) {
-          const yesterday = new Date(now);
-          yesterday.setDate(yesterday.getDate() - 1);
-          const yesterdayStr = formatDate(yesterday);
-          if (activeDates.has(yesterdayStr)) {
-            currentDate = yesterday;
-          }
-        }
-
-        let streak = 0;
-        while (true) {
-          const dateStr = formatDate(currentDate);
-          if (activeDates.has(dateStr)) {
-            streak++;
-            currentDate.setDate(currentDate.getDate() - 1);
-          } else {
-            break;
-          }
-        }
-        if (streak > 0) return streak;
+        return computeStreakFromDates(activeDates);
       }
     }
   } catch (err) {
@@ -104,30 +130,7 @@ async function calculateGitHubStreak(username: string): Promise<number> {
           activeDates.add(match[1]);
         }
       }
-
-      let currentDate = new Date(now);
-      let todayStr = formatDate(currentDate);
-
-      if (!activeDates.has(todayStr)) {
-        const yesterday = new Date(now);
-        yesterday.setDate(yesterday.getDate() - 1);
-        const yesterdayStr = formatDate(yesterday);
-        if (activeDates.has(yesterdayStr)) {
-          currentDate = yesterday;
-        }
-      }
-
-      let streak = 0;
-      while (true) {
-        const dateStr = formatDate(currentDate);
-        if (activeDates.has(dateStr)) {
-          streak++;
-          currentDate.setDate(currentDate.getDate() - 1);
-        } else {
-          break;
-        }
-      }
-      if (streak > 0) return streak;
+      return computeStreakFromDates(activeDates);
     }
   } catch (err) {
     console.error('Error fetching streak via GitHub HTML:', err);

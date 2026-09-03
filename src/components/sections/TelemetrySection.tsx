@@ -122,7 +122,7 @@ export default function TelemetrySection() {
               <div className="p-4 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-1">
                 <span className="text-[10px] text-hud-muted uppercase font-bold">Commit Streak</span>
                 <span className="text-2xl font-extrabold text-accent flex items-center gap-1">
-                  <span>{gh.streak || 11} Days</span>
+                  <span>{gh.streak} Days</span>
                   <FiZap className="w-4 h-4 text-amber-400 fill-amber-400" />
                 </span>
               </div>
