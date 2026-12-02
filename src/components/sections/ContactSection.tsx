@@ -34,7 +34,13 @@ export default function ContactSection() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <h2 className="font-display text-4xl sm:text-6xl font-extrabold text-white">
+          <h2
+            data-agent-block="contact-heading"
+            data-agent-role="type"
+            data-agent-reveal="wipe"
+            data-agent-action="composing dispatch"
+            className="font-display text-4xl sm:text-6xl font-extrabold text-white"
+          >
             Let&apos;s Build Something <span className="text-accent">Unforgettable</span>.
           </h2>
           <p className="text-hud-muted text-sm sm:text-base font-sans max-w-xl mx-auto leading-relaxed">
@@ -43,7 +49,12 @@ export default function ContactSection() {
         </div>
 
         {/* Email Dispatch Box */}
-        <div className="w-full p-6 sm:p-8 rounded-2xl bg-[#0d0d12]/95 backdrop-blur-xl border border-accent/40 flex flex-col items-center gap-6 shadow-2xl overflow-hidden max-w-full">
+        <div
+          data-agent-block="contact-dispatch"
+          data-agent-role="architect"
+          data-agent-action="mounting dispatch"
+          className="w-full p-6 sm:p-8 rounded-2xl bg-[#0d0d12]/95 backdrop-blur-xl border border-accent/40 flex flex-col items-center gap-6 shadow-2xl overflow-hidden max-w-full"
+        >
           <span className="text-xs text-hud-muted uppercase tracking-wider font-bold">DIRECT EMAIL DISPATCH</span>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-full">
@@ -62,7 +73,12 @@ export default function ContactSection() {
         </div>
 
         {/* Social Links Cards with Dark High-Contrast Background */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
+        <div
+          data-agent-block="contact-socials"
+          data-agent-role="motion"
+          data-agent-action="linking channels"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full"
+        >
           {socialLinks.map((social) => (
             <a
               key={social.name}

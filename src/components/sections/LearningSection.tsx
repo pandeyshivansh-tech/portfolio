@@ -12,9 +12,12 @@ export default function LearningSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {learningItems.map((item) => (
+          {learningItems.map((item, idx) => (
             <div
               key={item.code}
+              data-agent-block={`learning-${item.code}`}
+              data-agent-role={idx === 0 ? 'type' : idx === 1 ? 'telemetry' : 'motion'}
+              data-agent-action={`loading ${item.code}`}
               className="p-8 rounded-2xl bg-surface/70 backdrop-blur-xl border border-surface-border flex flex-col justify-between gap-6 hover:border-accent/40 transition-all group"
             >
               <div className="flex flex-col gap-4">

@@ -13,9 +13,12 @@ export default function SkillsSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {skillCategories.map((cat) => (
+          {skillCategories.map((cat, idx) => (
             <div
               key={cat.category}
+              data-agent-block={`skills-cat-${idx}`}
+              data-agent-role={idx % 2 === 0 ? 'architect' : 'telemetry'}
+              data-agent-action="registering module"
               className="p-6 rounded-2xl bg-surface/70 backdrop-blur-xl border border-surface-border flex flex-col gap-6"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-3 font-mono text-xs">

@@ -15,22 +15,44 @@ export default function HeroSection() {
       </div>
 
       <div className="my-auto text-center flex flex-col items-center justify-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-accent font-mono text-xs mb-6 backdrop-blur-md">
+        <div
+          data-agent-block="hero-badge"
+          data-agent-role="architect"
+          data-agent-action="snapping badge"
+          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-accent font-mono text-xs mb-6 backdrop-blur-md"
+        >
           <span>{siteConfig.university}</span>
           <span>•</span>
           <span>Class of {siteConfig.graduationYear}</span>
         </div>
 
         <div className="relative">
-          <h1 className="font-display font-extrabold text-[12vw] sm:text-[14vw] 2xl:text-[180px] leading-none tracking-tight text-white uppercase drop-shadow-2xl">
+          <h1
+            data-agent-block="hero-name-top"
+            data-agent-role="type"
+            data-agent-reveal="wipe"
+            data-agent-action="streaming Syne"
+            className="font-display font-extrabold text-[12vw] sm:text-[14vw] 2xl:text-[180px] leading-none tracking-tight text-white uppercase drop-shadow-2xl"
+          >
             SHIVANSH
           </h1>
-          <h1 className="font-display font-extrabold text-[12vw] sm:text-[14vw] 2xl:text-[180px] leading-none tracking-tight text-transparent stroke-accent uppercase -mt-[4vw] sm:-mt-[5vw] 2xl:-mt-[60px] opacity-80">
+          <h1
+            data-agent-block="hero-name-bottom"
+            data-agent-role="type"
+            data-agent-reveal="wipe"
+            data-agent-action="stroking glyph"
+            className="font-display font-extrabold text-[12vw] sm:text-[14vw] 2xl:text-[180px] leading-none tracking-tight text-transparent stroke-accent uppercase -mt-[4vw] sm:-mt-[5vw] 2xl:-mt-[60px] opacity-80"
+          >
             PANDEY
           </h1>
         </div>
 
-        <p className="font-mono text-sm sm:text-base text-hud-muted max-w-xl mt-6 tracking-wide leading-relaxed bg-black/40 p-4 rounded-xl backdrop-blur-md border border-white/5">
+        <p
+          data-agent-block="hero-tagline"
+          data-agent-role="architect"
+          data-agent-action="aligning copy"
+          className="font-mono text-sm sm:text-base text-hud-muted max-w-xl mt-6 tracking-wide leading-relaxed bg-black/40 p-4 rounded-xl backdrop-blur-md border border-white/5"
+        >
           {siteConfig.tagline}
         </p>
       </div>
@@ -44,6 +66,9 @@ export default function HeroSection() {
         <div className="flex items-center justify-center">
           <a
             href="#identity"
+            data-agent-block="hero-cta"
+            data-agent-role="motion"
+            data-agent-action="wiring CTA"
             className="group flex items-center gap-3 px-5 py-2.5 rounded-full bg-accent/10 border border-accent/40 text-accent font-semibold text-xs hover:bg-accent hover:text-black hover:shadow-[0_0_25px_rgba(245,158,11,0.45)] transition-all duration-300 backdrop-blur-md cursor-pointer"
           >
             <span className="tracking-wider">SCROLL TO PORTFOLIO</span>

@@ -15,7 +15,12 @@ export default function AboutSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
-          <div className="flex flex-col gap-6">
+          <div
+            data-agent-block="about-narrative"
+            data-agent-role="type"
+            data-agent-action="writing narrative"
+            className="flex flex-col gap-6"
+          >
             <h2 className="font-display text-4xl sm:text-5xl font-extrabold text-white">
               {aboutContent.headline}
             </h2>
@@ -37,6 +42,9 @@ export default function AboutSection() {
               {aboutContent.philosophy.map((item, idx) => (
                 <div
                   key={item.title}
+                  data-agent-block={`about-card-${idx}`}
+                  data-agent-role={idx % 2 === 0 ? 'architect' : 'motion'}
+                  data-agent-action="building principle"
                   className="p-6 rounded-xl bg-surface/70 backdrop-blur-xl border border-surface-border hover:border-accent/40 transition-all flex items-start gap-4 group"
                 >
                   <div className="p-3 rounded-lg bg-accent/10 text-accent text-xl group-hover:scale-110 transition-transform">

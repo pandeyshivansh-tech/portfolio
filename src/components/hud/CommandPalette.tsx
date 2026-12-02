@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Command } from 'cmdk';
-import { FiSearch, FiCode, FiUser, FiBriefcase, FiBookOpen, FiTerminal, FiExternalLink, FiMail, FiInstagram } from 'react-icons/fi';
+import { FiSearch, FiCode, FiUser, FiBriefcase, FiBookOpen, FiTerminal, FiExternalLink, FiMail, FiInstagram, FiCpu } from 'react-icons/fi';
 import { siteConfig } from '@/content/config';
 
 export default function CommandPalette() {
@@ -55,12 +55,25 @@ export default function CommandPalette() {
             </button>
           </div>
 
-          <Command.List className="max-h-[340px] overflow-y-auto p-2">
+          <Command.List data-lenis-prevent className="max-h-[340px] overflow-y-auto p-2 overscroll-contain">
             <Command.Empty className="p-4 text-xs text-hud-muted text-center">
               No matching HUD telemetry commands found.
             </Command.Empty>
 
-            <Command.Group heading="Navigation" className="text-[11px] text-accent/80 font-bold px-2 py-1 uppercase tracking-wider">
+            <Command.Group heading="Agentic OS Actions" className="text-[11px] text-accent/80 font-bold px-2 py-1 uppercase tracking-wider">
+              <Command.Item
+                onSelect={() => runCommand(() => window.dispatchEvent(new CustomEvent('agentic:replay')))}
+                className="flex items-center justify-between p-2.5 rounded-lg hover:bg-white/5 cursor-pointer text-xs transition-colors"
+              >
+                <div className="flex items-center gap-3">
+                  <FiCpu className="text-accent" />
+                  <span>Replay Agentic Multi-Cursor Build</span>
+                </div>
+                <span className="text-[10px] text-accent">SWARM</span>
+              </Command.Item>
+            </Command.Group>
+
+            <Command.Group heading="Navigation" className="text-[11px] text-accent/80 font-bold px-2 py-1 uppercase tracking-wider mt-2">
               <Command.Item
                 onSelect={() => runCommand(() => window.location.hash = '#identity')}
                 className="flex items-center justify-between p-2.5 rounded-lg hover:bg-white/5 cursor-pointer text-xs transition-colors"

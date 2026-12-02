@@ -1,185 +1,234 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 const START_FRAME = 3;
 const END_FRAME = 192;
 const TOTAL_FRAMES = END_FRAME - START_FRAME + 1;
-const LERP_SPEED = 0.08;
+const LERP_SPEED = 0.26;
+const CONCURRENCY = 6;
+const KEYFRAME_STRIDE = 6;
 
 export default function FrameSequenceCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [loadedPercent, setLoadedPercent] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  const bitmapsRef = useRef<(ImageBitmap | HTMLImageElement)[]>([]);
-  const currentFrameRef = useRef(0);
-  const targetFrameRef = useRef(0);
 
   useEffect(() => {
-    let isSubscribed = true;
-    let loadedCount = 0;
-    const bitmaps: (ImageBitmap | HTMLImageElement)[] = new Array(TOTAL_FRAMES);
-
-    const loadSingleFrame = (index: number) => {
-      return new Promise<void>((resolve) => {
-        const padded = String(index).padStart(3, '0');
-        const img = new Image();
-        img.src = `/frames/frame_${padded}.jpg`;
-
-        img.onload = async () => {
-          if (!isSubscribed) return resolve();
-          try {
-            const bitmap = await createImageBitmap(img);
-            bitmaps[index - START_FRAME] = bitmap;
-          } catch {
-            bitmaps[index - START_FRAME] = img;
-          }
-          loadedCount++;
-          if (isSubscribed) setLoadedPercent(Math.floor((loadedCount / TOTAL_FRAMES) * 100));
-          resolve();
-        };
-
-        img.onerror = () => {
-          if (!isSubscribed) return resolve();
-          loadedCount++;
-          if (isSubscribed) setLoadedPercent(Math.floor((loadedCount / TOTAL_FRAMES) * 100));
-          resolve();
-        };
-      });
-    };
-
-    const loadAll = async () => {
-      const promises = [];
-      for (let i = START_FRAME; i <= END_FRAME; i++) {
-        promises.push(loadSingleFrame(i));
-      }
-      await Promise.all(promises);
-      if (isSubscribed) {
-        bitmapsRef.current = bitmaps;
-        setIsLoaded(true);
-      }
-    };
-
-    loadAll();
-
-    return () => {
-      isSubscribed = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!isLoaded) return;
-
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
-    const resizeCanvas = () => {
-      const dpr = window.devicePixelRatio || 1;
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+    let isSubscribed = true;
+    const bitmaps: (ImageBitmap | HTMLImageElement | null)[] = new Array(TOTAL_FRAMES).fill(null);
 
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
+    let currentFrame = 0;
+    let targetFrame = 0;
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let viewWidth = window.innerWidth;
+    let viewHeight = window.innerHeight;
+    let animId: number | null = null;
+    let lastDrawnKey = '';
 
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.scale(dpr, dpr);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-
-      renderFrame(currentFrameRef.current);
+    const findBestDrawable = (idx: number): ImageBitmap | HTMLImageElement | null => {
+      if (bitmaps[idx]) return bitmaps[idx];
+      for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
+        if (idx - offset >= 0 && bitmaps[idx - offset]) return bitmaps[idx - offset];
+        if (idx + offset < TOTAL_FRAMES && bitmaps[idx + offset]) return bitmaps[idx + offset];
+      }
+      return null;
     };
 
-    const renderFrame = (index: number) => {
+    const renderFrame = (index: number, force = false) => {
       const clamped = Math.min(TOTAL_FRAMES - 1, Math.max(0, index));
       const idx1 = Math.floor(clamped);
       const idx2 = Math.min(TOTAL_FRAMES - 1, idx1 + 1);
       const blend = clamped - idx1;
 
-      const drawable1 = bitmapsRef.current[idx1];
-      const drawable2 = bitmapsRef.current[idx2];
-
+      const drawable1 = findBestDrawable(idx1);
       if (!drawable1) return;
 
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const drawable2 = bitmaps[idx2];
+      const drawKey = `${idx1}:${blend.toFixed(3)}:${drawable1 === bitmaps[idx1]}:${Boolean(drawable2)}`;
+      if (!force && drawKey === lastDrawnKey) return;
+      lastDrawnKey = drawKey;
 
       const srcWidth = drawable1.width;
       const srcHeight = drawable1.height;
-
-      ctx.clearRect(0, 0, width, height);
+      if (!srcWidth || !srcHeight) return;
 
       const imgAspect = srcWidth / srcHeight;
-      const screenAspect = width / height;
+      const screenAspect = viewWidth / viewHeight;
 
-      let drawWidth: number, drawHeight: number;
+      let drawWidth: number;
+      let drawHeight: number;
 
       if (screenAspect > imgAspect) {
-        drawWidth = width;
-        drawHeight = width / imgAspect;
+        drawWidth = viewWidth;
+        drawHeight = viewWidth / imgAspect;
       } else {
-        drawHeight = height;
-        drawWidth = height * imgAspect;
+        drawHeight = viewHeight;
+        drawWidth = viewHeight * imgAspect;
       }
 
-      const offsetX = (width - drawWidth) / 2;
-      // Headroom positioning: Shift vertical offset downwards so head is fully visible below header
-      let offsetY = (height - drawHeight) / 2 + height * 0.05;
-      if (drawHeight > height) {
-        offsetY = Math.max((height - drawHeight) * 0.03, height * 0.05);
+      const offsetX = (viewWidth - drawWidth) / 2;
+      let offsetY = (viewHeight - drawHeight) / 2 + viewHeight * 0.05;
+      if (drawHeight > viewHeight) {
+        offsetY = Math.max((viewHeight - drawHeight) * 0.03, viewHeight * 0.05);
       }
+
+      ctx.fillStyle = '#060606';
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
 
       ctx.globalAlpha = 1.0;
       ctx.drawImage(drawable1, offsetX, offsetY, drawWidth, drawHeight);
 
-      if (blend > 0.002 && idx1 !== idx2 && drawable2) {
+      if (blend > 0.01 && idx1 !== idx2 && drawable2 && drawable2 !== drawable1) {
         ctx.globalAlpha = blend;
         ctx.drawImage(drawable2, offsetX, offsetY, drawWidth, drawHeight);
         ctx.globalAlpha = 1.0;
       }
     };
 
-    const updateTargetFrame = () => {
-      const scrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const updateDimensions = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      viewWidth = window.innerWidth;
+      viewHeight = window.innerHeight;
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - viewHeight);
 
-      if (maxScroll <= 0) {
-        targetFrameRef.current = 0;
-        return;
-      }
+      canvas.width = Math.floor(viewWidth * dpr);
+      canvas.height = Math.floor(viewHeight * dpr);
 
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.scale(dpr, dpr);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'medium';
+
+      renderFrame(currentFrame, true);
+    };
+
+    const scheduleLoop = () => {
+      if (animId !== null || !isSubscribed) return;
+
+      const tick = () => {
+        if (!isSubscribed) return;
+        const diff = targetFrame - currentFrame;
+
+        if (Math.abs(diff) > 0.002) {
+          currentFrame += diff * LERP_SPEED;
+          renderFrame(currentFrame);
+          animId = requestAnimationFrame(tick);
+        } else {
+          currentFrame = targetFrame;
+          renderFrame(currentFrame);
+          animId = null;
+        }
+      };
+
+      animId = requestAnimationFrame(tick);
+    };
+
+    const onScroll = () => {
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
       const scrollFraction = Math.max(0, Math.min(1, scrollY / maxScroll));
-      targetFrameRef.current = scrollFraction * (TOTAL_FRAMES - 1);
+      targetFrame = scrollFraction * (TOTAL_FRAMES - 1);
+      scheduleLoop();
     };
 
-    let animId: number;
-    const animLoop = () => {
-      updateTargetFrame();
-      const diff = targetFrameRef.current - currentFrameRef.current;
-      if (Math.abs(diff) > 0.0001) {
-        currentFrameRef.current += diff * LERP_SPEED;
-        renderFrame(currentFrameRef.current);
-      } else if (currentFrameRef.current !== targetFrameRef.current) {
-        currentFrameRef.current = targetFrameRef.current;
-        renderFrame(currentFrameRef.current);
+    const loadSingleFrame = (arrayIdx: number): Promise<void> => {
+      return new Promise((resolve) => {
+        if (!isSubscribed || bitmaps[arrayIdx]) {
+          resolve();
+          return;
+        }
+
+        const frameNum = arrayIdx + START_FRAME;
+        const padded = String(frameNum).padStart(3, '0');
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = `/frames/frame_${padded}.jpg`;
+
+        img.onload = async () => {
+          if (!isSubscribed) return resolve();
+          try {
+            if ('createImageBitmap' in window) {
+              const bitmap = await createImageBitmap(img);
+              if (!isSubscribed) {
+                bitmap.close();
+                return resolve();
+              }
+              bitmaps[arrayIdx] = bitmap;
+            } else {
+              bitmaps[arrayIdx] = img;
+            }
+          } catch {
+            bitmaps[arrayIdx] = img;
+          }
+
+          // Paint immediately when the initial frame or nearby target frame lands
+          if (arrayIdx === 0 || Math.abs(arrayIdx - Math.round(currentFrame)) <= 2) {
+            renderFrame(currentFrame, true);
+          }
+          resolve();
+        };
+
+        img.onerror = () => resolve();
+      });
+    };
+
+    // Prioritize frame 0 first, then evenly spaced keyframes, then remaining frames in a concurrency pool
+    const priorityQueue: number[] = [0];
+    for (let i = KEYFRAME_STRIDE; i < TOTAL_FRAMES; i += KEYFRAME_STRIDE) {
+      priorityQueue.push(i);
+    }
+    for (let i = 1; i < TOTAL_FRAMES; i++) {
+      if (i % KEYFRAME_STRIDE !== 0) {
+        priorityQueue.push(i);
       }
-      animId = requestAnimationFrame(animLoop);
+    }
+
+    const startProgressiveLoader = async () => {
+      // Load frame 0 immediately so the first paint appears right away
+      await loadSingleFrame(priorityQueue.shift()!);
+      if (!isSubscribed) return;
+      renderFrame(currentFrame, true);
+
+      let cursor = 0;
+      const runWorker = async () => {
+        while (isSubscribed && cursor < priorityQueue.length) {
+          const nextIdx = priorityQueue[cursor++];
+          await loadSingleFrame(nextIdx);
+        }
+      };
+
+      const workers = Array.from({ length: CONCURRENCY }, () => runWorker());
+      await Promise.all(workers);
     };
 
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('scroll', updateTargetFrame, { passive: true });
+    const resizeObserver = new ResizeObserver(() => {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    });
+    resizeObserver.observe(document.documentElement);
 
-    resizeCanvas();
-    animLoop();
+    window.addEventListener('resize', updateDimensions, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    updateDimensions();
+    onScroll();
+    startProgressiveLoader();
 
     return () => {
-      window.removeEventListener('resize', resizeCanvas);
-      window.removeEventListener('scroll', updateTargetFrame);
-      cancelAnimationFrame(animId);
+      isSubscribed = false;
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', updateDimensions);
+      window.removeEventListener('scroll', onScroll);
+      if (animId !== null) cancelAnimationFrame(animId);
+      for (const bmp of bitmaps) {
+        if (bmp && 'close' in bmp && typeof bmp.close === 'function') {
+          bmp.close();
+        }
+      }
     };
-  }, [isLoaded]);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-[1] pointer-events-none bg-[#060606] overflow-hidden">

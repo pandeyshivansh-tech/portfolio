@@ -10,10 +10,21 @@ export default function IdentitySection() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <h2 className="font-display text-4xl sm:text-6xl md:text-7xl font-extrabold text-white leading-tight">
+          <h2
+            data-agent-block="identity-headline"
+            data-agent-role="type"
+            data-agent-reveal="wipe"
+            data-agent-action="composing thesis"
+            className="font-display text-4xl sm:text-6xl md:text-7xl font-extrabold text-white leading-tight"
+          >
             &ldquo;I engineer <span className="text-accent">beautiful</span> digital experiences.&rdquo;
           </h2>
-          <p className="text-hud-muted text-base sm:text-xl max-w-2xl font-sans leading-relaxed">
+          <p
+            data-agent-block="identity-sub"
+            data-agent-role="architect"
+            data-agent-action="framing copy"
+            className="text-hud-muted text-base sm:text-xl max-w-2xl font-sans leading-relaxed"
+          >
             Not templates. Not boilerplate code. Modern web development blending clean frontend code with sleek user experiences.
           </p>
         </div>

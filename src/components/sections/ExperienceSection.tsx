@@ -22,8 +22,14 @@ export default function ExperienceSection() {
             </div>
 
             <div className="flex flex-col gap-6 border-l-2 border-accent/20 pl-6 ml-2">
-              {experienceTimeline.map((item) => (
-                <div key={item.id} className="flex flex-col gap-2 relative group">
+              {experienceTimeline.map((item, idx) => (
+                <div
+                  key={item.id}
+                  data-agent-block={`experience-${item.id}`}
+                  data-agent-role={idx % 2 === 0 ? 'architect' : 'motion'}
+                  data-agent-action="timeline"
+                  className="flex flex-col gap-2 relative group rounded-xl p-2 -m-2"
+                >
                   <span className="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full bg-accent ring-4 ring-black" />
                   <span className="font-mono text-xs text-accent font-semibold">{item.period}</span>
                   <h4 className="font-display text-2xl font-bold text-white group-hover:text-accent transition-colors">
@@ -54,7 +60,13 @@ export default function ExperienceSection() {
 
             <div className="flex flex-col gap-6 border-l-2 border-white/10 pl-6 ml-2">
               {educationHistory.map((edu, idx) => (
-                <div key={idx} className="flex flex-col gap-2 relative">
+                <div
+                  key={idx}
+                  data-agent-block={`education-${idx}`}
+                  data-agent-role="type"
+                  data-agent-action="degree"
+                  className="flex flex-col gap-2 relative rounded-xl p-2 -m-2"
+                >
                   <span className="absolute -left-[31px] top-1.5 w-3 h-3 rounded-full bg-white/40 ring-4 ring-black" />
                   <span className="font-mono text-xs text-accent font-semibold">{edu.period}</span>
                   <h4 className="font-display text-2xl font-bold text-white">{edu.degree}</h4>
